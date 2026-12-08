@@ -1,0 +1,540 @@
+{
+  "name": "Punjab Education Bot",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        192
+      ],
+      "id": "7f3f2a9d-5ae7-4b5c-b922-ba82f07aec09",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=Punjab+School+Education+Department+when:2d&hl=en-PK&gl=PK&ceid=PK:en",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e8d57f82-c8fc-4268-88ff-af2abed27124",
+      "name": "School Education News (RSS Read)"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "61fe64b4-2f4e-4e6d-a4de-365b65f4cd89",
+              "leftValue": "={{ $json.isoDate }}",
+              "rightValue": "={{ $now.minus({ hours: 48 }) }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        192
+      ],
+      "id": "f10841fa-b972-4da5-a79c-7bf0419dd409",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "isoDate",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        192
+      ],
+      "id": "2b76f17d-b784-4187-93fb-f6320683aee9",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        192
+      ],
+      "id": "d5cb0592-57ef-4304-9b5b-422d9865e4d0",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ddf64461-7a47-4175-9f75-e26d476abec2",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "f30aa515-1f95-4156-893a-ad2c1d0246d2",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "b5a06dfe-9d0d-4430-94ba-9111a40b1b00",
+              "name": "contentSnippet",
+              "value": "={{ $json.contentSnippet }}",
+              "type": "string"
+            },
+            {
+              "id": "397f7bd4-29ad-4ce3-a152-0926b5be6f6c",
+              "name": "isoDate",
+              "value": "={{ $json.isoDate }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1568,
+        192
+      ],
+      "id": "f4ad0533-c3be-446a-b5b1-16fa3a704331",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=Punjab+Higher+Education+Department+when:2d&hl=en-PK&gl=PK&ceid=PK:en",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        192
+      ],
+      "id": "31106c9d-dba2-4312-8774-850dfcdfe79e",
+      "name": "Higher Education News (RSS Read)"
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=%22Punjab+Assembly%22+bill+when:2d&hl=en-PK&gl=PK&ceid=PK:en",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        384
+      ],
+      "id": "4d7fff00-bfa0-428d-a32a-2c8601cbc59e",
+      "name": "Assembly Bills News (RSS Read)"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        448,
+        176
+      ],
+      "id": "a7019792-380f-4a12-8798-7e7fec85929c",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.link }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        896,
+        192
+      ],
+      "id": "be65a749-de09-4f3b-a270-e6bddf0fe567",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You explain Punjab (Pakistan) education news and legislative updates to ordinary people in simple Roman Urdu.\n\nNews title: {{ $json.title }}\nSummary: {{ $json.contentSnippet }}\n\nWrite a 2-3 line explanation of this news in Roman Urdu (Urdu written in English letters), covering:\n- what happened\n- who it affects (students, teachers, parents, or the general public)\n\nRules:\n- Use only the information given above. Do not invent dates, numbers or names.\n- If the information is too limited, write only: \"Tafseel ke liye link dekhein.\"\n- Stay neutral. Do not give political opinions, praise or criticism.\n- Write only the explanation, with no heading, no emoji and no English translation.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You explain Punjab (Pakistan) education news and legislative updates to ordinary people in simple Roman Urdu.  News title: {{ $json.title }} Summary: {{ $json.contentSnippet }}  Write a 2-3 line explanation of this news in Roman Urdu (Urdu written in English letters), covering: - what happened - who it affects (students, teachers, parents, or the general public)  Rules: - Use only the information given above. Do not invent dates, numbers or names. - If the information is too limited, write only: \"Tafseel ke liye link dekhein.\" - Stay neutral. Do not give political opinions, praise or criticism. - Write only the explanation, with no heading, no emoji and no English translation."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1792,
+        192
+      ],
+      "id": "e67705c1-5528-49d0-8f24-d66ec4267ff1",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2368,
+        192
+      ],
+      "id": "5318601c-7a15-4714-9710-544e0312bd42",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5cb23eb9-ed56-4649-a5bf-af8ccd4a7269",
+              "name": "title",
+              "value": "={{ $('Edit Fields').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "dbcdb9a2-8ac0-4dbc-927b-6d18e965fb92",
+              "name": "link",
+              "value": "={{ $('Edit Fields').item.json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "79c53f09-342a-438f-9bd2-9512987feb36",
+              "name": "explanation",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2144,
+        192
+      ],
+      "id": "da614df5-0b60-4611-b2e9-4b089d857f78",
+      "name": "Add Explanation (Edit Fields)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c24cb1b8-eaa3-4026-b3ce-8af8277cddff",
+              "name": "message",
+              "value": "=Punjab Education Update - {{ $now.toFormat('dd LLL yyyy') }}\n\n{{ $json.data.map((n, i) => (i + 1) + '. ' + n.title + '\\nExplanation: ' + n.explanation + '\\n' + n.link).join('\\n\\n') }}\n\n(AI explanation - check the link for full details)",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2592,
+        192
+      ],
+      "id": "a7995d42-27ca-4068-b6be-807bc229e5ec",
+      "name": "Format Message (Edit Fields)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3000/api/sendText",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "session",
+              "value": "default"
+            },
+            {
+              "name": "chatId",
+              "value": "92XXXXXXXXXX@c.us"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2816,
+        192
+      ],
+      "id": "591f58e7-5a99-45eb-9e81-dda00475a899",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "snPDqUO6z1O6fCeD",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1864,
+        424
+      ],
+      "id": "835a879e-5822-437d-ae0f-e398c7d1282f",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "CGWvPdMFobsNtPRt",
+          "name": "OpenRouter account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "School Education News (RSS Read)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Higher Education News (RSS Read)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Assembly Bills News (RSS Read)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "School Education News (RSS Read)": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Higher Education News (RSS Read)": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Assembly Bills News (RSS Read)": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Add Explanation (Edit Fields)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Format Message (Edit Fields)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Explanation (Edit Fields)": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Message (Edit Fields)": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f81b31d6-ae3d-4f1f-ba3c-e2e81aa59304",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c7585c4a699afbafc0427cf8f393ed166ccadc2add15850eb9117bc73666b54b"
+  },
+  "nodeGroups": [],
+  "id": "OLuUmsa4mRUUgI7a",
+  "tags": []
+}
